@@ -6,9 +6,10 @@ import { useViewerStore } from "@/stores/viewer-store";
 
 type ControlPanelProps = {
   onFileLoaded: (file: File) => void;
+  onFullscreen: () => void;
 };
 
-export function ControlPanel({ onFileLoaded }: ControlPanelProps) {
+export function ControlPanel({ onFileLoaded, onFullscreen }: ControlPanelProps) {
   const modelName = useViewerStore((s) => s.modelName);
   const fps = useViewerStore((s) => s.fps);
   const autoRotate = useViewerStore((s) => s.autoRotate);
@@ -34,10 +35,6 @@ export function ControlPanel({ onFileLoaded }: ControlPanelProps) {
       "application/octet-stream": [".obj", ".ply", ".fbx"],
     },
   });
-
-  const openFullscreen = () => {
-    document.documentElement.requestFullscreen?.();
-  };
 
   return (
     <section className="grid gap-3 rounded-xl border border-cyan-400/30 bg-slate-950/80 p-4">
@@ -74,7 +71,7 @@ export function ControlPanel({ onFileLoaded }: ControlPanelProps) {
           {autoRotate ? "Stop Spin" : "Auto Spin"}
         </button>
         <button
-          onClick={openFullscreen}
+          onClick={onFullscreen}
           className="rounded-md bg-cyan-500 px-3 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-400"
         >
           Fullscreen

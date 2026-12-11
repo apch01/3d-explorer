@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   OrbitControls,
@@ -30,10 +30,16 @@ function textureDirFor(fbxUrl: string): string | undefined {
   return undefined;
 }
 
-function SceneContent() {
+type ViewerCanvasProps = {
+  fullscreenTarget: RefObject<HTMLDivElement | null>;
+};
+
+function SceneContent({ fullscreenTarget }: ViewerCanvasProps) {
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const { camera } = useThree();
   const modelUrl = useViewerStore((s) => s.modelUrl);
+  const modelName = useViewerStore((s) => s.modelName);
   const autoRotate = useViewerStore((s) => s.autoRotate);
   const gestureMode = useViewerStore((s) => s.gestureMode);
   const modelScale = useViewerStore((s) => s.modelScale);
@@ -41,6 +47,17 @@ function SceneContent() {
   const resetRequestedAt = useViewerStore((s) => s.resetRequestedAt);
   const setFps = useViewerStore((s) => s.setFps);
   const previousTime = useRef(0);
+  const modelExtension = ext(modelUrl?.startsWith("blob:") ? modelName : modelUrl ?? "");
+
+  useEffect(() => {
+    function syncFullscreen() {
+      setIsFullscreen(document.fullscreenElement === fullscreenTarget.current);
+    }
+
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    syncFullscreen();
+    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+  }, [fullscreenTarget]);
 
   // Camera reset
   useEffect(() => {
@@ -94,7 +111,7 @@ function SceneContent() {
 
   return (
     <>
-      <color attach="background" args={["#020617"]} />
+      <color attach="background" args={[isFullscreen ? "#ffffff" : "#020617"]} />
 
       <ambientLight intensity={0.6} />
       <directionalLight position={[4, 6, 3]} intensity={2.5} castShadow />
@@ -104,20 +121,20 @@ function SceneContent() {
       <pointLight position={[3, -2, 3]} color="#7c3aed" intensity={0.8} />
 
       <group scale={[modelScale, modelScale, modelScale]}>
-        {modelUrl && ext(modelUrl) === "fbx" ? (
+        {modelUrl && modelExtension === "fbx" ? (
           <FBXModelMesh
             key={modelUrl}
             fbxUrl={modelUrl}
             texturePath={textureDirFor(modelUrl)}
           />
-        ) : modelUrl && ext(modelUrl) === "obj" ? (
+        ) : modelUrl && modelExtension === "obj" ? (
           <OBJModelMesh key={modelUrl} objUrl={modelUrl} mtlUrl={mtlUrlFrom(modelUrl)} />
         ) : modelUrl ? (
           <ModelMesh key={modelUrl} source={modelUrl} />
         ) : null}
 
         {/* XYZ axes at model origin */}
-        <axesHelper args={[1.4]} />
+        {!isFullscreen && <axesHelper args={[1.4]} />}
       </group>
 
       <OrbitControls
@@ -134,25 +151,31 @@ function SceneContent() {
         maxDistance={12}
       />
 
-      <GizmoHelper alignment="bottom-right" margin={[60, 60]}>
-        <GizmoViewport
-          axisColors={["#ef4444", "#22c55e", "#3b82f6"]}
-          labelColor="#e2e8f0"
-        />
-      </GizmoHelper>
-
-      <Stats />
+      {!isFullscreen && (
+        <>
+          <GizmoHelper alignment="bottom-right" margin={[60, 60]}>
+            <GizmoViewport
+              axisColors={["#ef4444", "#22c55e", "#3b82f6"]}
+              labelColor="#e2e8f0"
+            />
+          </GizmoHelper>
+          <Stats />
+        </>
+      )}
     </>
   );
 }
 
-export function ViewerCanvas() {
+export function ViewerCanvas({ fullscreenTarget }: ViewerCanvasProps) {
   const dpr = useMemo(() => [1, 2] as [number, number], []);
 
   return (
-    <div className="h-[60vh] w-full overflow-hidden rounded-xl border border-cyan-400/20">
+    <div
+      ref={fullscreenTarget}
+      className="h-[60vh] w-full overflow-hidden rounded-xl border border-cyan-400/20 [&:fullscreen]:h-full [&:fullscreen]:rounded-none [&:fullscreen]:border-0 [&:fullscreen]:bg-white"
+    >
       <Canvas camera={{ position: [0, 0, 3.5], fov: 45 }} dpr={dpr} shadows>
-        <SceneContent />
+        <SceneContent fullscreenTarget={fullscreenTarget} />
       </Canvas>
     </div>
   );
