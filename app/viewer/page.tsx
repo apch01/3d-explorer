@@ -16,8 +16,11 @@ export default function ViewerPage() {
       if (!uploadedUrl.current) return;
       URL.revokeObjectURL(uploadedUrl.current);
       uploadedUrl.current = null;
-      const { modelUrl, modelName } = useViewerStore.getInitialState();
-      useViewerStore.getState().setModel(modelUrl, modelName);
+      const viewer = useViewerStore.getState();
+      if (viewer.modelUrl?.startsWith("blob:")) {
+        const { modelUrl, modelName } = useViewerStore.getInitialState();
+        viewer.setModel(modelUrl, modelName);
+      }
     };
   }, []);
 

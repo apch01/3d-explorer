@@ -6,6 +6,19 @@ export type GestureMode = "none" | "rotate" | "zoom" | "pause";
 
 const DEFAULT_CAMERA_DISTANCE = 3.5;
 
+export const builtInModels = [
+  {
+    label: "Ball",
+    name: "Ball Euro CUP 2020 (Low).fbx",
+    url: "/ball/scenes/Ball Euro CUP 2020 (Low).fbx",
+  },
+  {
+    label: "Toy Car",
+    name: "Toy Car",
+    url: "/models/toy-car.glb",
+  },
+] as const;
+
 
 type ViewerState = {
   modelUrl: string | null;
@@ -33,8 +46,8 @@ type ViewerState = {
 };
 
 export const useViewerStore = create<ViewerState>((set) => ({
-  modelUrl: "/ball/scenes/Ball Euro CUP 2020 (Low).fbx",
-  modelName: "Ball Euro CUP 2020 (Low).fbx",
+  modelUrl: builtInModels[0].url,
+  modelName: builtInModels[0].name,
   autoRotate: true,
   gestureEnabled: false,
   gestureMode: "none",

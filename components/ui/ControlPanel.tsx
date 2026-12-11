@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { useDropzone } from "react-dropzone";
-import { useViewerStore } from "@/stores/viewer-store";
+import { builtInModels, useViewerStore } from "@/stores/viewer-store";
 
 type ControlPanelProps = {
   onFileLoaded: (file: File) => void;
@@ -11,6 +11,8 @@ type ControlPanelProps = {
 
 export function ControlPanel({ onFileLoaded, onFullscreen }: ControlPanelProps) {
   const modelName = useViewerStore((s) => s.modelName);
+  const modelUrl = useViewerStore((s) => s.modelUrl);
+  const setModel = useViewerStore((s) => s.setModel);
   const fps = useViewerStore((s) => s.fps);
   const autoRotate = useViewerStore((s) => s.autoRotate);
   const toggleAutoRotate = useViewerStore((s) => s.toggleAutoRotate);
@@ -41,6 +43,20 @@ export function ControlPanel({ onFileLoaded, onFullscreen }: ControlPanelProps) 
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold text-cyan-200">Viewer Controls</h2>
         <span className="text-xs text-slate-300">FPS: {fps}</span>
+      </div>
+
+      <div role="group" aria-label="Built-in models" className="grid grid-cols-2 gap-2">
+        {builtInModels.map(({ label, name, url }) => (
+          <button
+            key={url}
+            type="button"
+            aria-pressed={modelUrl === url}
+            onClick={() => setModel(url, name)}
+            className="rounded-md bg-slate-700 px-3 py-2 text-xs font-medium text-white hover:bg-slate-600 aria-pressed:bg-cyan-500 aria-pressed:text-slate-950"
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
       <div

@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   OrbitControls,
   GizmoHelper,
   GizmoViewport,
+  Html,
   Stats,
 } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
@@ -14,6 +15,7 @@ import { useViewerStore } from "@/stores/viewer-store";
 import { ModelMesh } from "@/components/viewer/ModelMesh";
 import { OBJModelMesh } from "@/components/viewer/OBJModelMesh";
 import { FBXModelMesh } from "@/components/viewer/FBXModelMesh";
+import { GLBModelMesh } from "@/components/viewer/GLBModelMesh";
 
 function ext(url: string) {
   return url.split("?")[0].split(".").pop()?.toLowerCase() ?? "";
@@ -129,6 +131,18 @@ function SceneContent({ fullscreenTarget }: ViewerCanvasProps) {
           />
         ) : modelUrl && modelExtension === "obj" ? (
           <OBJModelMesh key={modelUrl} objUrl={modelUrl} mtlUrl={mtlUrlFrom(modelUrl)} />
+        ) : modelUrl && modelExtension === "glb" ? (
+          <Suspense
+            fallback={
+              <Html center>
+                <p className="whitespace-nowrap rounded bg-slate-950 px-3 py-1 text-sm text-white">
+                  Loading model…
+                </p>
+              </Html>
+            }
+          >
+            <GLBModelMesh key={modelUrl} source={modelUrl} />
+          </Suspense>
         ) : modelUrl ? (
           <ModelMesh key={modelUrl} source={modelUrl} />
         ) : null}
